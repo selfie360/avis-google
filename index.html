@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vos Souvenirs | Selfie 360</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#1A1A1A;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+.logo{text-align:center;margin-bottom:12px}
+.logo h1{font-family:'Playfair Display',serif;font-size:clamp(36px,8vw,56px);letter-spacing:1px}
+.logo p{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#7A7068;margin-top:4px}
+.card{background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.06);max-width:520px;width:100%;overflow:hidden}
+.card-header{background:linear-gradient(135deg,#C8956C,#A87650);padding:32px 36px 28px;text-align:center}
+.card-header h2{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,34px);color:#fff;font-weight:400}
+.card-header p{color:rgba(255,255,255,0.85);font-size:14px;margin-top:8px}
+.card-body{padding:36px}
+.step{display:flex;gap:16px;margin-bottom:24px;align-items:flex-start}
+.step-num{width:36px;height:36px;min-width:36px;border-radius:50%;background:#F5EDE3;color:#C8956C;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.step.active .step-num{background:#C8956C;color:#fff}
+.step.done .step-num{background:#4CAF50;color:#fff}
+.step h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.step p{font-size:13.5px;color:#7A7068;line-height:1.5}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border:none;border-radius:12px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:all 0.3s}
+.btn-google{background:#1A1A1A;color:#fff}
+.btn-google:hover{background:#333}
+.btn-download{background:linear-gradient(135deg,#C8956C,#A87650);color:#fff;margin-top:8px}
+.btn-download.locked{background:#E0D8D0;color:#B0A89E;cursor:not-allowed;pointer-events:none}
+.divider{height:1px;background:linear-gradient(to right,transparent,#E0D8D0,transparent);margin:24px 0}
+.timer-box{margin-top:16px;padding:20px;background:#F5EDE3;border-radius:12px;text-align:center;display:none}
+.timer-box.show{display:block}
+.timer-box p{font-size:14px;color:#7A7068;line-height:1.6;margin-bottom:8px}
+.timer-box .countdown{font-size:28px;font-weight:700;color:#C8956C}
+.timer-box .done-msg{color:#4CAF50;font-weight:600;font-size:15px;display:none}
+.timer-box .done-msg.show{display:block}
+.success{text-align:center;padding:12px 0 4px;display:none}
+.success.show{display:block}
+.success .ico{width:48px;height:48px;background:#E8F5E9;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}
+.success p{font-size:14px;color:#7A7068}
+.footer{margin-top:24px;text-align:center}
+.footer p{font-size:12px;color:#7A7068}
+.footer a{color:#C8956C;text-decoration:none;font-weight:600}
+.admin{display:none}
+.admin.show{display:block}
+.client{display:none}
+.client.show{display:block}
+.error{display:none}
+.error.show{display:block;text-align:center;padding:40px}
+.error .ico{font-size:48px;margin-bottom:16px}
+.error h2{font-family:'Playfair Display',serif;margin-bottom:8px}
+.error p{color:#7A7068;font-size:14px}
+.admin-card{background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.06);max-width:600px;width:100%;overflow:hidden}
+.admin-header{background:#1A1A1A;padding:28px 32px;text-align:center}
+.admin-header h2{font-family:'Playfair Display',serif;font-size:28px;color:#fff}
+.admin-header p{color:rgba(255,255,255,0.6);font-size:13px;margin-top:4px}
+.admin-body{padding:32px}
+.admin-body label{display:block;font-size:13px;font-weight:600;color:#7A7068;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.admin-body input{width:100%;padding:14px 16px;border:2px solid #E0D8D0;border-radius:10px;font-family:inherit;font-size:14px;background:#F5EDE3}
+.admin-body input:focus{outline:none;border-color:#C8956C}
+.result{margin-top:24px;display:none}
+.result.show{display:block}
+.result textarea{width:100%;padding:14px;border:2px solid #E0D8D0;border-radius:10px;font-family:monospace;font-size:12px;background:#fff;resize:none;min-height:70px}
+.btn-copy{background:#1A1A1A;color:#fff;margin-top:12px}
+.btn-copy.ok{background:#4CAF50}
+.preview{display:inline-block;margin-top:12px;color:#C8956C;font-size:13px;font-weight:600;text-decoration:none}
+@media(max-width:560px){.card-body,.admin-body{padding:24px}}
+</style>
+</head>
+<body>
+
+<!-- CLIENT -->
+<div class="client" id="clientView">
+  <div class="logo"><h1>Selfie 360</h1><p>des souvenirs à portée de clics</p></div>
+  <div class="card">
+    <div class="card-header">
+      <h2>Vos Souvenirs</h2>
+      <p>Photos, vidéos & messages audio de votre événement</p>
+    </div>
+    <div class="card-body">
+      <div class="step active" id="step1">
+        <div class="step-num" id="num1">1</div>
+        <div>
+          <h3>Laissez-nous un avis Google ⭐</h3>
+          <p>Cliquez ci-dessous, laissez-nous quelques mots sur Google, puis <strong>revenez ici</strong> pour récupérer vos souvenirs.</p>
+        </div>
+      </div>
+      <a href="https://g.page/r/CXNp7ZWMTCRAEBM/review" target="_blank" rel="noopener" class="btn btn-google" id="btnGoogle">⭐ Laisser un avis sur Google</a>
+      <div class="timer-box" id="timerBox">
+        <p id="timerText">⏳ Vos souvenirs se débloquent dans :</p>
+        <div class="countdown" id="countdown">10s</div>
+        <div class="done-msg" id="doneMsg">✅ C'est bon, vos souvenirs sont prêts !</div>
+      </div>
+      <div class="divider"></div>
+      <div class="step" id="step2">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Téléchargez vos souvenirs 📸</h3>
+          <p>Accédez à toutes vos photos, vidéos et messages audio via Google Drive.</p>
+        </div>
+      </div>
+      <a href="#" target="_blank" class="btn btn-download locked" id="btnDL">📥 Accéder à mes souvenirs</a>
+      <div class="success" id="successMsg">
+        <div class="ico">🎉</div>
+        <p>Merci pour votre avis ! Profitez bien de vos souvenirs</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><p>Avec amour par <a href="https://www.selfie360.fr" target="_blank">Selfie 360</a> · Mulhouse & Nice</p></div>
+</div>
+
+<!-- ERROR -->
+<div class="error" id="errorView">
+  <div class="logo"><h1>Selfie 360</h1><p>des souvenirs à portée de clics</p></div>
+  <div class="card"><div class="card-body">
+    <div class="ico">🔗</div>
+    <h2>Lien invalide</h2>
+    <p>Vérifiez le lien reçu ou contactez-nous à <strong>hello@selfie360.fr</strong></p>
+  </div></div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin" id="adminView">
+  <div class="logo"><h1>Selfie 360</h1><p>générateur de lien client</p></div>
+  <div class="admin-card">
+    <div class="admin-header">
+      <h2>Panel Admin</h2>
+      <p>Génère un lien de téléchargement pour tes clients</p>
+    </div>
+    <div class="admin-body">
+      <label>Lien Google Drive du client</label>
+      <input type="text" id="driveInput" placeholder="https://drive.google.com/drive/folders/...">
+      <button class="btn" style="margin-top:20px;background:#C8956C;color:#fff" onclick="generateLink()">🔗 Générer le lien client</button>
+      <div class="result" id="resultArea">
+        <label style="margin-top:16px">Lien à envoyer au client :</label>
+        <textarea id="resultUrl" readonly></textarea>
+        <button class="btn btn-copy" id="btnCopy" onclick="copyLink()">📋 Copier le lien</button>
+        <a href="#" class="preview" id="previewLink" target="_blank">Prévisualiser →</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><p>Page interne · ne pas partager</p></div>
+</div>
+
+<script>
+var params = new URLSearchParams(window.location.search);
+var driveLink = params.get('link');
+var DRIVE = '';
+var UNLOCKED = false;
+var KEY = '';
+
+if (params.has('admin')) {
+  document.getElementById('adminView').className = 'admin show';
+} else if (driveLink && driveLink.indexOf('drive.google.com') > -1) {
+  DRIVE = decodeURIComponent(driveLink);
+  KEY = 'sf_' + DRIVE.length + DRIVE.slice(-10).replace(/\W/g,'');
+  document.getElementById('clientView').className = 'client show';
+  checkExisting();
+} else if (driveLink) {
+  document.getElementById('errorView').className = 'error show';
+} else {
+  document.getElementById('adminView').className = 'admin show';
+}
+
+function checkExisting() {
+  try {
+    var t = localStorage.getItem(KEY);
+    if (t) {
+      var sec = Math.floor((Date.now() - Number(t)) / 1000);
+      markDone();
+      if (sec >= 10) { unlock(); } else { runTimer(10 - sec); }
+    }
+  } catch(e) {}
+}
+
+var gb = document.getElementById('btnGoogle');
+if (gb) {
+  gb.addEventListener('click', function() {
+    try {
+      if (!localStorage.getItem(KEY)) {
+        localStorage.setItem(KEY, String(Date.now()));
+      }
+    } catch(e) {}
+    markDone();
+    runTimer(10);
+  });
+}
+
+function markDone() {
+  var s = document.getElementById('step1');
+  if (s) s.className = 'step done';
+  var n = document.getElementById('num1');
+  if (n) n.textContent = '✓';
+}
+
+function runTimer(sec) {
+  if (UNLOCKED) return;
+  var box = document.getElementById('timerBox');
+  var cd = document.getElementById('countdown');
+  box.className = 'timer-box show';
+  var left = Math.max(0, Math.ceil(sec));
+  cd.textContent = left + 's';
+  if (left <= 0) { unlock(); return; }
+  var end = Date.now() + left * 1000;
+  var iv = setInterval(function() {
+    var r = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    cd.textContent = r + 's';
+    if (r <= 0) { clearInterval(iv); unlock(); }
+  }, 500);
+}
+
+function unlock() {
+  if (UNLOCKED) return;
+  UNLOCKED = true;
+  markDone();
+  document.getElementById('timerBox').className = 'timer-box show';
+  document.getElementById('countdown').style.display = 'none';
+  document.getElementById('timerText').style.display = 'none';
+  document.getElementById('doneMsg').className = 'done-msg show';
+  document.getElementById('step2').className = 'step active';
+  var b = document.getElementById('btnDL');
+  b.className = 'btn btn-download';
+  b.href = DRIVE;
+  document.getElementById('successMsg').className = 'success show';
+}
+
+function tryUnlock() {
+  if (UNLOCKED || !KEY) return;
+  try {
+    var t = localStorage.getItem(KEY);
+    if (t && (Date.now() - Number(t)) >= 10000) unlock();
+  } catch(e) {}
+}
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') tryUnlock();
+});
+window.addEventListener('focus', tryUnlock);
+window.addEventListener('pageshow', tryUnlock);
+document.addEventListener('touchstart', tryUnlock, {passive:true});
+document.addEventListener('click', tryUnlock);
+
+function generateLink() {
+  var u = document.getElementById('driveInput').value.trim();
+  if (!u) { alert('Colle un lien Google Drive !'); return; }
+  var b = window.location.origin + window.location.pathname;
+  var o = b + '?link=' + encodeURIComponent(u);
+  document.getElementById('resultUrl').value = o;
+  document.getElementById('previewLink').href = o;
+  document.getElementById('resultArea').className = 'result show';
+}
+
+function copyLink() {
+  var ta = document.getElementById('resultUrl');
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(ta.value).then(function() {
+    var b = document.getElementById('btnCopy');
+    b.className = 'btn btn-copy ok';
+    b.textContent = '✅ Copié !';
+    setTimeout(function() { b.className = 'btn btn-copy'; b.textContent = '📋 Copier le lien'; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
